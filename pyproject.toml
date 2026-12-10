@@ -18,7 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest==9.0.3",
-    "ruff==0.12.3",
+    "ruff==0.17.6",
     # pip-audit roda isolado no CI (ver requirements-dev.txt): o
     # pip-audit 2.10.1 exige tomli>=2.2.1, incompatível com o crewai.
 ]
