@@ -12,7 +12,7 @@ authors = [{ name = "Manoel Victor Duarte", email = "victorduarterabelo@gmail.co
 requires-python = ">=3.12"
 dependencies = [
     "crewai==1.15.51",
-    "pydantic==2.12.5",
+    "pydantic==2.14.4",
 ]
 
 [project.optional-dependencies]
