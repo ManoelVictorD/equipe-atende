@@ -1,0 +1,3 @@
+# Dependências de runtime — versões pinadas (verificadas por pip-audit).
+crewai==1.15.51
+pydantic==2.12.5

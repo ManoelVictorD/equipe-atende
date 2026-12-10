@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "equipe-atende"
+version = "1.0.0"
+description = "Equipe de agentes (CrewAI) que tria mensagens de clientes, redige a resposta e só envia com aprovação humana"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Manoel Victor Duarte", email = "victorduarterabelo@gmail.com" }]
+requires-python = ">=3.12"
+dependencies = [
+    "crewai==1.15.51",
+    "pydantic==2.12.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.0.3",
+    "ruff==0.12.3",
+    # pip-audit roda isolado no CI (ver requirements-dev.txt): o
+    # pip-audit 2.10.1 exige tomli>=2.2.1, incompatível com o crewai.
+]
+
+[project.scripts]
+equipe-atende = "equipe_atende.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP"]
+ignore = ["B008", "BLE001"]

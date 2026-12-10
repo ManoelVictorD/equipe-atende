@@ -1,0 +1,8 @@
+# Dependências de desenvolvimento — versões pinadas.
+# pip-audit NÃO entra aqui: pip-audit 2.10.1 exige tomli>=2.2.1 e
+# tomli-w>=1.2.0, incompatíveis com o crewai 1.15.51 (tomli~=2.0.2,
+# tomli-w~=1.1.0). O job de auditoria do CI instala o pip-audit num
+# ambiente isolado e audita estes arquivos (ver .github/workflows/ci.yml).
+-r requirements.txt
+pytest==9.0.3
+ruff==0.12.3
