@@ -5,4 +5,4 @@
 # ambiente isolado e audita estes arquivos (ver .github/workflows/ci.yml).
 -r requirements.txt
 pytest==9.0.3
-ruff==0.12.3
+ruff==0.17.6
