@@ -118,3 +118,5 @@ decisões de demonstração ficam no `localStorage` do navegador de quem abre.
    depois (nunca o inverso); o modo demonstração segue funcionando sem chave.
 5. **Banco local com dado de cliente exposto:** o arquivo é local; se a máquina
    for comprometida, apagar o banco e avisar os clientes afetados conforme a LGPD.
+
+- **Canary tokens (A49):** sem canary URL plantada nesta versão — a geração de token no canarytokens.org exige e-mail de alerta + desafio Turnstile, que dependem do Manoel (auditoria 11/12/2026); reavaliar quando ele informar o e-mail de alerta.
