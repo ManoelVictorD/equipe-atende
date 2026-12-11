@@ -61,6 +61,25 @@ jobs:
           test -z "$(grep -o '<link[^>]*href=\"http' panel/index.html || true)"
           test -z "$(grep -o 'console\.' panel/index.html || true)"
           grep -q "Content-Security-Policy" panel/index.html
+      - name: Painel — hashes CSP conferem com o inline (A7, auditoria 11/12 pass 4)
+        # A CSP usa hashes (sha256) do <script> e do <style> inline — sem
+        # 'unsafe-inline'. Se alguém editar o inline sem atualizar a CSP, o
+        # painel quebra em silêncio no navegador; este passo falha o CI
+        # antes disso acontecer. Recomputa os hashes e exige que estejam
+        # na meta CSP.
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, re, sys
+          s = open("panel/index.html", encoding="utf-8").read()
+          style = re.search(r"<style>(.*?)</style>", s, re.S).group(1)
+          script = re.search(r"<script>(.*?)</script>", s, re.S).group(1)
+          for name, content in (("style", style), ("script", script)):
+              h = "sha256-" + base64.b64encode(hashlib.sha256(content.encode("utf-8")).digest()).decode()
+              assert h in s, f"hash CSP do <{name}> desatualizado: {h} nao esta na meta CSP — atualize panel/index.html"
+              print(f"OK <{name}> {h}")
+          assert "unsafe-inline" not in s, "CSP nao pode conter 'unsafe-inline'"
+          print("OK: hashes CSP conferem; sem 'unsafe-inline'.")
+          PY
 
   pip-audit:
     name: pip-audit (dependências)

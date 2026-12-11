@@ -119,4 +119,4 @@ decisões de demonstração ficam no `localStorage` do navegador de quem abre.
 5. **Banco local com dado de cliente exposto:** o arquivo é local; se a máquina
    for comprometida, apagar o banco e avisar os clientes afetados conforme a LGPD.
 
-- **Canary tokens (A49):** sem canary URL plantada nesta versão — a geração de token no canarytokens.org exige e-mail de alerta + desafio Turnstile, que dependem do Manoel (auditoria 11/12/2026); reavaliar quando ele informar o e-mail de alerta.
+- **Canary token (A49):** PLANTADA 11/12 — URL: http://canarytokens.com/feedback/terms/images/p48pp6n0zl1nu73yl1lec23x8/contact.php, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se ela for acessada, alguém está bisbilhotando o repositório.

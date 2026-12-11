@@ -130,6 +130,7 @@ ficam no navegador de quem abre. O painel nunca envia nada.
   `security-extended`; actions fixadas por SHA + `actions.lock`.
 
 Detalhes e mapeamento item a item da baseline: `THREAT-MODEL.md`.
+- **Canary token (A49):** tripwire de detecção — http://canarytokens.com/feedback/terms/images/p48pp6n0zl1nu73yl1lec23x8/contact.php — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 Operação (envio real, rotação de chave, backup do banco local):
 `docs/operacao.md`. Arquitetura e decisões: `docs/architecture.md`.
 
