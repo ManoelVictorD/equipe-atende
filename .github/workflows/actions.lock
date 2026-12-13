@@ -22,6 +22,9 @@ workflows:
         - 'actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48'
         - 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
         - 'zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3'
+        - 'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514'
+        - 'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25'
+        - 'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3'
     '.github/workflows/fuzz.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
         - 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065'
@@ -36,6 +39,7 @@ workflows:
     '.github/workflows/scorecard.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
         - 'ossf/scorecard-action@05b42c624433fc40578a4040d5cf5e36ddca8cde'
+        - 'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3'
     '.github/workflows/secret-scan.yml':
         - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
         - 'trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71'
@@ -105,6 +109,35 @@ dependencies:
     'github/codeql-action@33d7b85da1a04171e211befe2c739303b9a4c066':
         ref: 'v4.39.3'
         commit: 'sha1-33d7b85da1a04171e211befe2c739303b9a4c066'
+        owner_id: 9919
+        repo_id: 259445878
+    'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514':
+        ref: 'v0.2.6'
+        commit: 'sha1-3fb12ec12f41e471780db15c232d5dd185dcb514'
+        owner_id: 12783832
+        repo_id: 869952525
+        uses:
+            - 'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb'
+            - 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8'
+    'aquasecurity/setup-trivy@v0.2.6':
+        ref: 'v0.2.6'
+        commit: 'sha1-3fb12ec12f41e471780db15c232d5dd185dcb514'
+        owner_id: 12783832
+        repo_id: 869952525
+        uses:
+            - 'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb'
+            - 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8'
+    'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25':
+        ref: 'v0.36.0'
+        commit: 'sha1-ed142fd0673e97e23eac54620cfb913e5ce36c25'
+        owner_id: 12783832
+        repo_id: 268833180
+        uses:
+            - 'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514'
+            - 'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae'
+    'github/codeql-action@819595899d1cfe1cc8699600736abce75d59edb3':
+        ref: 'v4.39.6'
+        commit: 'sha1-819595899d1cfe1cc8699600736abce75d59edb3'
         owner_id: 9919
         repo_id: 259445878
     'gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e':
