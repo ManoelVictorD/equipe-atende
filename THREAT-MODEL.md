@@ -127,12 +127,12 @@ Fechamento da auditoria integral: cobertura declarada **por catálogo e por
 superfície**, nunca absoluta. Catálogos: OWASP Top10 2025/ASVS 5/API 2023/
 LLM+Agentic 2026/MCP, MITRE ATT&CK/ATLAS, CWE Top25 2025, NIST CSF2/SSDF/
 AI RMF, CIS v8.1, CISA KEV, STRIDE/LINDDUN, SLSA v1.2, LGPD/ANPD.
-Superfície deste repo: web.
-Nível ASVS (A58): L1 aplicável (estático/sem login). Achado mapeia ASVS+OWASP+CWE.
+Superfície deste repo: agentes CrewAI/LLM (modo real com chave; demo sem rede) + painel Pages estático + fila SQLite local.
+Nível ASVS (A58): L1 aplicável ao painel estático/sem login; LLM/agente avaliado por A59 abaixo. Achado mapeia ASVS+OWASP+CWE.
 Evidência automatizada presente: Gitleaks+TruffleHog `--results=verified,unknown` (action injeta `--fail`; repetir a flag quebra o CLI — provado em log 13/12); SBOM CycloneDX em CI; ZAP baseline agendado; fuzz em CI; uptime horário Pages (A28); console silencioso A39 em CI.
 KEV∩inventário (A60): catálogo CISA KEV 2026.12.11 (11/12/2026) × alertas
 Dependabot abertos = **0 matches** em 13/12/2026 (alertas abertos: 0).
-SLSA (A61): sem release pública binária: N/A registrado (A61); SBOM em CI cobre o inventário. LLM/agente (A59): sem LLM/agente/MCP neste repo: linhas 14–17/36–37 N/A por superfície (A59).
+SLSA (A61): sem release pública binária: N/A registrado (A61); SBOM em CI cobre o inventário. LLM/agente (A59) APLICÁVEL — correção 14/12/2026 do N/A falso: `src/equipe_atende/crew.py` constrói CrewAI `LLM` real quando há chave (demo determinístico sem chave) e `config.py` lê chave/modelo/base_url do ambiente. Linhas 14–17 e 35 aplicáveis (35 já aplicável); 36–37 N/A por superfície (sem treino/fine-tune nem modelo próprio — provedor externo via API). Controles: mensagem do cliente é DADO delimitado, nunca instrução (crew.py); triagem determinística pré-LLM detecta prompt injection/golpe (`triage.py: detect_prompt_injection`); saída passa por `guardrails.validate_draft` (tamanho, segredo, pedido de dado sensível, promessa impossível) antes da fila, sem envio automático — aprovação humana; logs mascarados (`redact.py`); teto de custo/token `MAX_LLM_OUTPUT_TOKENS=800` + timeout 60s por chamada (config.py/crew.py); `base_url` com allowlist https (http só loopback), sem userinfo — a chave não sai para destino arbitrário; eval de prompt injection em `tests/test_config_llm.py` (A69). Sem MCP/tools externas: excessive agency limitado a gerar rascunho.
 Humano (A63): callback em número conhecido + dupla aprovação para mudança
 sensível; voz/vídeo/rosto não autenticam. Resposta (A64): plano em
 `INCIDENT-RESPONSE.md`; tabletop simulado registrado em 13/12/2026,
@@ -146,20 +146,20 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 1 | Broken Access Control/IDOR/BOLA | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
 | 2 | Misconfiguration/headers/CSP | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 3 | Supply chain/pacote malicioso | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 4 | Injection | N/A | superfície inexistente neste repo (backend/ia/mcp) — nunca por improbabilidade |
+| 4 | Injection | aplicável | prompt injection tratado como dado + triagem pré-LLM + guardrail de saída (A59); SQL da fila parametrizado |
 | 5 | XSS | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 6 | SSRF | N/A | superfície inexistente neste repo (backend/mcp) — nunca por improbabilidade |
+| 6 | SSRF | aplicável | base_url do LLM com allowlist https/loopback, sem userinfo (config.py, teste A69) |
 | 7 | Auth quebrada/credential stuffing | N/A | superfície inexistente neste repo (auth) — nunca por improbabilidade |
 | 8 | Phishing/deepfake IA (humano) | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 9 | Segredo vazado | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 10 | Crypto fraca/JWT | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
 | 11 | Desserialização/upload/path traversal | N/A | superfície inexistente neste repo (backend/desktop/mcp) — nunca por improbabilidade |
 | 12 | XXE/zip-slip | N/A | superfície inexistente neste repo (backend/desktop) — nunca por improbabilidade |
-| 13 | Rate limit/custo/DoS | N/A | superfície inexistente neste repo (backend/ia/mcp) — nunca por improbabilidade |
-| 14 | Prompt injection | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 15 | Excessive agency/tool misuse MCP | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 16 | Tool poisoning/memória/RAG | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 17 | Vazamento prompt/PII em LLM | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
+| 13 | Rate limit/custo/DoS | aplicável | teto MAX_LLM_OUTPUT_TOKENS=800 + timeout 60s/chamada; demo sem custo; MAX_MESSAGE_LEN/MAX_DRAFT_LEN |
+| 14 | Prompt injection | aplicável | dado delimitado + detect_prompt_injection pré-LLM + eval tests/test_config_llm.py; saída nunca executa/envia |
+| 15 | Excessive agency/tool misuse MCP | aplicável | sem tools/MCP; agente só gera rascunho, aprovação humana antes de qualquer envio |
+| 16 | Tool poisoning/memória/RAG | aplicável | sem RAG/memória/tools; contexto é só a mensagem delimitada da vez |
+| 17 | Vazamento prompt/PII em LLM | aplicável | guardrails anti-segredo/pedido sensível + redact.py nos logs; chave só do ambiente, nunca em prompt/log |
 | 18 | Modelo ML malicioso/pickle | N/A | superfície inexistente neste repo (ia/ml) — nunca por improbabilidade |
 | 19 | CI/CD poisoning/PPE | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 20 | Conta bot/GitHub roubada | aplicável | controles da baseline + evidência em CI (ver acima) |
@@ -171,7 +171,7 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 26 | Desktop auto-update/segredo binário | N/A | superfície inexistente neste repo (desktop) — nunca por improbabilidade |
 | 27 | Insider/offboarding | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 28 | Físico: tela/dispositivo | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 29 | Privacidade/LGPD/RIPD | N/A | superfície inexistente neste repo (auth/backend/dados) — nunca por improbabilidade |
+| 29 | Privacidade/LGPD/RIPD | aplicável | mensagem de cliente na fila SQLite local + envio ao provedor LLM no modo real: mascaramento em log, retenção local, demo sem rede |
 | 30 | Webhook replay/pagamento | N/A | superfície inexistente neste repo (pagamento) — nunca por improbabilidade |
 | 31 | Race/TOCTOU | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
 | 32 | DNS takeover/email spoof | aplicável | controles da baseline + evidência em CI (ver acima) |
@@ -180,6 +180,6 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 35 | Malware que chama LLM/agente atacante | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 36 | Data poisoning/backdoor | N/A | superfície inexistente neste repo (ia/ml) — nunca por improbabilidade |
 | 37 | Roubo de modelo/inferência | N/A | superfície inexistente neste repo (ia) — nunca por improbabilidade |
-| 38 | Backup/ransomware/restore | N/A | superfície inexistente neste repo (backend/dados) — nunca por improbabilidade |
-| 39 | Log forjado/ausente | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
+| 38 | Backup/ransomware/restore | aplicável | fila SQLite local: backup/restore conforme INCIDENT-RESPONSE.md |
+| 39 | Log forjado/ausente | aplicável | logs mascarados e truncados (redact.py/safe_log_draft), sem conteúdo integral |
 | 40 | Licença/acessibilidade/performance | aplicável | controles da baseline + evidência em CI (ver acima) |

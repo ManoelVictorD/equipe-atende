@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import re
 
-from .config import Settings
+from .config import LLM_TIMEOUT_SECONDS, MAX_LLM_OUTPUT_TOKENS, Settings
 from .guardrails import DraftRejected, validate_draft
 from .models import Category, DraftReply, IncomingMessage, Triage
 
@@ -144,6 +144,8 @@ def build_llm(settings: Settings):
         model=settings.llm_model,
         api_key=settings.llm_api_key,
         base_url=settings.llm_base_url,
+        max_tokens=MAX_LLM_OUTPUT_TOKENS,
+        timeout=LLM_TIMEOUT_SECONDS,
     )
 
 

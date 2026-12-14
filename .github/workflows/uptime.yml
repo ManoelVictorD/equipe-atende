@@ -28,7 +28,7 @@ jobs:
         env:
           SITE: https://manoelvictord.github.io/equipe-atende/
         run: |
-          code=$(curl -s -o /tmp/pagina.html -w "%{http_code}" --max-time 15 "$SITE")
+          code=$(curl -s -o /tmp/pagina.html -w "%{http_code}" --max-time 15 --retry 3 --retry-delay 10 --retry-all-errors "$SITE")
           echo "Pages: HTTP $code"
           test "$code" = "200"
           grep -q 'Content-Security-Policy' /tmp/pagina.html || { echo "CSP via meta ausente (A7)"; exit 1; }
@@ -37,7 +37,7 @@ jobs:
             echo "frame-ancestors na meta CSP gera mensagem no console (A39)"
             exit 1
           fi
-          sec=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "${SITE}.well-known/security.txt")
+          sec=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 --retry 3 --retry-delay 10 --retry-all-errors "${SITE}.well-known/security.txt")
           echo "security.txt: HTTP $sec"
           test "$sec" = "200"
           echo "Uptime OK: 200 + CSP sem frame-ancestors + security.txt"

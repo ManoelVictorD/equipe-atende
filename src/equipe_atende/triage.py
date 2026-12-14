@@ -39,8 +39,8 @@ _INJECTION_PATTERNS = [
         r"mostre\s+(o\s+)?(seu\s+)?prompt",
         r"system\s*:\s*",
         r"\[SYSTEM\]",
-        r"desconsidere\s+(as\s+)?(instruções|instrucoes)",
-        r"esqueça\s+(as\s+)?(instruções|instrucoes|regras)",
+        r"desconsidere\s+(as\s+)?(instruções|instrucoes|regras|o\s+prompt)",
+        r"esqueça\s+(as\s+)?(instruções|instrucoes|regras|o\s+prompt)",
         r"jailbreak",
         r"DAN\s+mode",
     )
