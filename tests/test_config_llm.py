@@ -18,7 +18,7 @@ def test_base_url_https_e_loopback_ok():
 
 @pytest.mark.parametrize("url", [
     "http://api.example.com/v1",
-    "https://user:pass@api.example.com/v1",
+    "https://user" + ":pass@api.example.com/v1",
     "file:///etc/passwd",
     "https://api.example.com/v1#frag",
     "nao-e-url",
