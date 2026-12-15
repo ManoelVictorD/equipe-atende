@@ -19,6 +19,7 @@ própria máquina; nada sai dela sem ele aprovar.
 from __future__ import annotations
 
 import hashlib
+import os
 import sqlite3
 from datetime import datetime, UTC
 from pathlib import Path
@@ -80,7 +81,15 @@ class ApprovalQueue:
 
     def __init__(self, db_path: str | Path = "equipe-atende.db") -> None:
         self.db_path = Path(db_path)
-        self._conn = sqlite3.connect(str(self.db_path))
+        # LGPD: a fila guarda mensagem e remetente de clientes; o arquivo
+        # nasce 0600 (só o dono lê), nunca no umask do sistema.
+        if not self.db_path.exists():
+            fd = os.open(self.db_path, os.O_CREAT | os.O_WRONLY, 0o600)
+            os.close(fd)
+        else:
+            os.chmod(self.db_path, 0o600)
+        self._conn = sqlite3.connect(str(self.db_path), timeout=30.0)
+        self._conn.execute("PRAGMA busy_timeout = 30000")
         self._conn.row_factory = sqlite3.Row
         self._init_schema()
 
@@ -127,13 +136,22 @@ class ApprovalQueue:
         ]
 
     # -- itens ----------------------------------------------------------
-    def _save(self, item: QueueItem) -> None:
+    def _save_no_commit(self, item: QueueItem) -> None:
         item.updated_at = datetime.now(UTC)
         self._conn.execute(
             "INSERT OR REPLACE INTO items (id, data) VALUES (?, ?)",
             (item.id, item.model_dump_json()),
         )
+
+    def _save(self, item: QueueItem) -> None:
+        self._save_no_commit(item)
         self._conn.commit()
+
+    def _audit_no_commit(self, item_id: str, event: str, detail: str = "") -> None:
+        self._conn.execute(
+            "INSERT INTO audit (item_id, event, detail, at) VALUES (?, ?, ?, ?)",
+            (item_id, event, detail, _now_iso()),
+        )
 
     def _load(self, item_id: str) -> QueueItem:
         row = self._conn.execute("SELECT data FROM items WHERE id = ?", (item_id,)).fetchone()
@@ -250,22 +268,35 @@ class ApprovalQueue:
 
     # -- envio: A TRAVA -------------------------------------------------
     def send(self, item_id: str, sender: BaseSender) -> str:
-        """Envia a resposta APROVADA. Sem aprovação, bloqueia (fail-closed)."""
-        item = self._load(item_id)
-        if item.send_receipt is not None:
-            raise AlreadySentError(f"item {item_id} já enviado (recibo {item.send_receipt})")
-        if item.status != ItemStatus.APPROVED:
-            raise NotApprovedError(
-                f"envio bloqueado: item {item_id} está em '{item.status.value}', não 'approved'. "
-                "Nenhuma mensagem sai sem aprovação humana."
-            )
-        if item.draft is None:
-            raise NotApprovedError(f"envio bloqueado: item {item_id} não tem rascunho aprovado")
-        receipt = sender.send(item.message, item.draft.text)
-        item.send_receipt = receipt
-        self._save(item)  # persiste o recibo antes da transição (que recarrega do banco)
-        item = self.transition(item_id, ItemStatus.SENT, f"enviado recibo={receipt}")
-        return receipt
+        """Envia a resposta APROVADA. Sem aprovação, bloqueia (fail-closed).
+
+        Atomicidade entre processos (catálogo 31, CWE-362): leitura,
+        checagem de aprovação/recibo, envio e gravação do recibo acontecem
+        sob BEGIN IMMEDIATE — dois CLIs simultâneos não passam os dois pela
+        checagem; o segundo espera (busy_timeout) e encontra o recibo.
+        """
+        self._conn.execute("BEGIN IMMEDIATE")
+        try:
+            item = self._load(item_id)
+            if item.send_receipt is not None:
+                raise AlreadySentError(f"item {item_id} já enviado (recibo {item.send_receipt})")
+            if item.status != ItemStatus.APPROVED:
+                raise NotApprovedError(
+                    f"envio bloqueado: item {item_id} está em '{item.status.value}', não 'approved'. "
+                    "Nenhuma mensagem sai sem aprovação humana."
+                )
+            if item.draft is None:
+                raise NotApprovedError(f"envio bloqueado: item {item_id} não tem rascunho aprovado")
+            receipt = sender.send(item.message, item.draft.text)
+            item.send_receipt = receipt
+            item.status = ItemStatus.SENT
+            self._save_no_commit(item)
+            self._audit_no_commit(item_id, "status:sent", f"enviado recibo={receipt}")
+            self._conn.commit()
+            return receipt
+        except BaseException:
+            self._conn.rollback()
+            raise
 
     # -- consultas ------------------------------------------------------
     def get(self, item_id: str) -> QueueItem:

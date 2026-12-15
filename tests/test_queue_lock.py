@@ -137,3 +137,39 @@ def test_mensagem_suspeita_tambem_exige_aprovacao(tmp_path):
     with pytest.raises(NotApprovedError):
         queue.send(item.id, DryRunSender())
     queue.close()
+
+
+def test_banco_da_fila_nasce_0600(tmp_path):
+    """LGPD: mensagem/remetente de cliente nunca legível por outro usuário local."""
+    import os
+    import stat
+
+    queue = ApprovalQueue(tmp_path / "q.db")
+    modo = stat.S_IMODE(os.stat(tmp_path / "q.db").st_mode)
+    assert modo == 0o600
+    queue.close()
+
+
+def test_dois_processos_nao_enviam_duas_vezes(tmp_path):
+    """Catálogo 31 (CWE-362): BEGIN IMMEDIATE serializa o envio entre CLIs."""
+    import threading
+
+    queue, item = _approved_item(tmp_path)
+    resultados = []
+
+    def tentar():
+        outra = ApprovalQueue(tmp_path / "q.db")
+        try:
+            resultados.append(("ok", outra.send(item.id, DryRunSender())))
+        except AlreadySentError:
+            resultados.append(("ja-enviado", None))
+        finally:
+            outra.close()
+
+    threads = [threading.Thread(target=tentar) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=30)
+    assert sorted(r[0] for r in resultados) == ["ja-enviado", "ok"]
+    queue.close()
