@@ -282,7 +282,8 @@ class ApprovalQueue:
                 raise AlreadySentError(f"item {item_id} já enviado (recibo {item.send_receipt})")
             if item.status != ItemStatus.APPROVED:
                 raise NotApprovedError(
-                    f"envio bloqueado: item {item_id} está em '{item.status.value}', não 'approved'. "
+                    f"envio bloqueado: item {item_id} está em "
+                    f"'{item.status.value}', não 'approved'. "
                     "Nenhuma mensagem sai sem aprovação humana."
                 )
             if item.draft is None:
