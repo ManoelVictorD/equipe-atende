@@ -45,7 +45,7 @@ jobs:
       - name: Lint (ruff)
         run: ruff check .
       - name: Testes (pytest)
-        run: python -m pytest -q
+        run: python -m pytest -q --cov=src --cov-report=term-missing
       - name: CLI demo (smoke test)
         run: |
           python -m equipe_atende demo --db /tmp/equipe-atende-demo.db

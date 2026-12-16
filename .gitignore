@@ -12,3 +12,8 @@ build/
 coverage/
 htmlcov/
 .env
+reports/
+mutants/
+.stryker-tmp/
+.coverage
+.hypothesis/

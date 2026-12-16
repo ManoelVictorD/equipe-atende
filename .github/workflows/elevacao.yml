@@ -1,0 +1,40 @@
+# Elevação onda 4 (16/12/2026) — piso A81-A90 (baseline v2.28, regra 46).
+# Só não-visual nesta passada (pausa de design 10:26): mutação agendada;
+# coverage com threshold e frescor rodam no CI de push. Axe/visual/
+# performance de interface aguardam o fim da pausa (registrado na matriz).
+name: Elevação (mutação)
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: elevacao-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  elevacao:
+    name: Mutação
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12.16"
+      - name: Instalar dependências e mutmut (versão fixada)
+        run: |
+          pip install -r requirements-dev.txt
+          pip install --no-deps -e . || pip install --no-deps --no-build-isolation -e .
+          pip install mutmut==3.10.0
+      - name: Mutação (A83) — módulo crítico, break em scripts/check_mutation.py
+        run: |
+          mutmut run "equipe_atende.guardrails.*" || true
+          mutmut export-cicd-stats
+          python scripts/check_mutation.py
