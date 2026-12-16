@@ -4,8 +4,6 @@ from pathlib import Path
 
 
 def test_camada_de_personalidade_presente():
-    html = (Path(__file__).resolve().parents[1] / "panel/index.html").read_text(
-        encoding="utf-8"
-    )
+    html = (Path(__file__).resolve().parents[1] / "panel/index.html").read_text(encoding="utf-8")
     assert "Personalidade onda 2" in html
     assert "balcão de atendimento" in html
