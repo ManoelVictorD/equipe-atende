@@ -1,0 +1,12 @@
+{
+  "name": "tools-elevacao",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ferramentas de elevação UI (axe-core, playwright-core, pngjs) — onda 10.",
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "jsdom": "27.4.0",
+    "playwright-core": "1.65.2",
+    "pngjs": "7.0.0"
+  }
+}

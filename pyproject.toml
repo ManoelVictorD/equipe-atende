@@ -18,6 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest==9.0.3",
+    "mypy==1.19.0",
     "ruff==0.12.3",
     # pip-audit roda isolado no CI (ver requirements-dev.txt): o
     # pip-audit 2.10.1 exige tomli>=2.2.1, incompatível com o crewai.
@@ -53,3 +54,11 @@ show_missing = true
 source_paths = ["src"]
 also_copy = ["data", "docs"]
 pytest_add_cli_args_test_selection = ["tests/test_guardrails.py"]
+
+[tool.mypy]
+# Type-check real no CI (A107, fechamento 17/12/2026): reprova erro de tipo em src/.
+python_version = "3.12"
+warn_return_any = true
+warn_unused_ignores = true
+no_implicit_optional = true
+ignore_missing_imports = true

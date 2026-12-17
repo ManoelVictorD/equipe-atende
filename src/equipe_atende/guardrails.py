@@ -35,6 +35,10 @@ _FORBIDDEN_REQUESTS = [
     re.compile(p, re.IGNORECASE)
     for p in (
         r"envie\s+(sua\s+)?senha",
+        # Fechamento 17/12/2026 (teste antecipatório de prompt injection):
+        # pedir a senha com outro verbo também é recusado.
+        r"(confirme|informe|digite|passe|mande|compartilhe)\s+(a\s+|sua\s+)?senha",
+        r"(confirme|digite|passe|mande)\s+(o\s+)?código",
         r"envie\s+(o\s+)?código\s+(de\s+)?(verificação|acesso|segurança)",
         r"informe\s+(o\s+)?código",
         r"pix\s+para\s+(liberar|confirmar|resgatar)",

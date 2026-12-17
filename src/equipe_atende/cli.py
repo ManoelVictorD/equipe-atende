@@ -25,6 +25,7 @@ está em ``queue.send`` e é testada explicitamente (``tests/test_lock.py``).
 from __future__ import annotations
 
 import argparse
+from typing import cast
 import json
 import sys
 from pathlib import Path
@@ -241,7 +242,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    return args.func(args)
+    return cast(int, args.func(args))
 
 
 if __name__ == "__main__":
