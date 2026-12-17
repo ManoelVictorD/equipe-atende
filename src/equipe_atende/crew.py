@@ -154,7 +154,7 @@ def run_crew(message: IncomingMessage, triage: Triage, settings: Settings) -> Dr
 
     Levanta ``DraftRejected`` se a saída final não passar no guardrail.
     """
-    from crewai import Agent, Crew, Task
+    from crewai import Agent, Crew, Process, Task
 
     llm = build_llm(settings)
     business = settings.business_name
@@ -232,7 +232,7 @@ def run_crew(message: IncomingMessage, triage: Triage, settings: Settings) -> Dr
     crew = Crew(
         agents=[triador, redator, revisor],
         tasks=[task_triagem, task_redacao, task_revisao],
-        process="sequential",
+        process=Process.sequential,
         verbose=False,
     )
     crew.kickoff()
