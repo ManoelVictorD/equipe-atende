@@ -75,9 +75,11 @@ jobs:
           python3 - <<'PY'
           import base64, hashlib, re, sys
           s = open("panel/index.html", encoding="utf-8").read()
-          style = re.search(r"<style>(.*?)</style>", s, re.S).group(1)
+          # Fechamento 17/12/2026: CSS extraído para panel/styles.css
+          # (style-src 'self'); só o <script> inline usa hash CSP.
+          assert "style-src 'self'" in s, "style-src deve ser 'self' (styles.css)"
           script = re.search(r"<script>(.*?)</script>", s, re.S).group(1)
-          for name, content in (("style", style), ("script", script)):
+          for name, content in (("script", script),):
               h = "sha256-" + base64.b64encode(hashlib.sha256(content.encode("utf-8")).digest()).decode()
               assert h in s, f"hash CSP do <{name}> desatualizado: {h} nao esta na meta CSP — atualize panel/index.html"
               print(f"OK <{name}> {h}")
