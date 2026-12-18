@@ -16,6 +16,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -282,7 +285,7 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24.24.0
-      - run: npm ci --prefix tools-elevacao
+      - run: npm ci --ignore-scripts --prefix tools-elevacao
       - name: Fonte determinística do screenshot (DejaVu, igual à baseline)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
       - name: Confirmar Chrome pré-instalado no runner

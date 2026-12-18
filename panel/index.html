@@ -2,14 +2,29 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>equipe-atende — Painel de aprovação</title>
 <meta name="description" content="Painel de aprovação da equipe de agentes: triagem, rascunho e decisão humana com um toque. Demonstração.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q+b5CsZ0QrTmr8gusf6+GBQjyIvRYwCiyiOYXfLmVLE='; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="styles.css">
+<style data-elevacao-a11y>
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;padding:.6rem 1rem;background:#111827;color:#fff;z-index:9999}
+.skip-link:focus{left:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+img,video,canvas,svg{max-width:100%}
+@media (max-width:640px){table{display:block;overflow-x:auto}}
+</style>
+<meta property="og:title" content="equipe-atende — sua equipe de atendimento não dorme no ponto">
+<meta property="og:description" content="equipe-atende — sua equipe de atendimento não dorme no ponto">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 </head>
 <body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo">
   <div class="topo-interno">
     <div class="marca">
@@ -23,7 +38,7 @@
   </div>
 </header>
 
-<main class="conteudo">
+<main id="conteudo" class="conteudo">
   <section class="kpis" aria-label="Resumo da fila">
     <div class="kpi destaque"><div class="numero" id="kpi-fila">0</div><div class="rotulo">Na fila de aprovação</div></div>
     <div class="kpi"><div class="numero" id="kpi-aprovadas">0</div><div class="rotulo">Aprovadas por você</div></div>
