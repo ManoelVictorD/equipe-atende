@@ -16,7 +16,7 @@ seria NÃO PASSA do próprio especialista.
 
 | Departamento | Método | Critério verificável | Veredito | Evidência (referência → decisão → evidência) |
 |---|---|---|---|---|
-| ESP-01 Produto | Jobs-to-be-done + dor real nomeada | dor, usuário e promessa no README batem com a UI entregue | PASSA | referência: arsenal/baseline da disciplina; decisão: corrigir na raiz neste fechamento; evidência: gate visual + suíte + CI no HEAD de fechamento (ver docs/AUDITORIA-ESPECIALIZADA.md) |
+| ESP-01 Produto | Jobs-to-be-done + dor real nomeada | dor, usuário e promessa no README batem com a UI entregue | PASSA | referência: arsenal/baseline da disciplina; decisão: corrigir na raiz neste fechamento; evidência: Semgrep 1.188.0 como segunda SAST que reprova em ERROR com SARIF no CI (2026-12-21, correção pós-verificação cética; varredura local com 0 achados ERROR), gate visual + suíte + CI no HEAD de fechamento (ver docs/AUDITORIA-ESPECIALIZADA.md) |
 | ESP-02 Arquitetura | fronteiras e fluxo de dados documentados (docs/architecture.md) | nenhum dado cruza fronteira sem registro; núcleo puro testável | PASSA | referência: arsenal/baseline da disciplina; decisão: corrigir na raiz neste fechamento; evidência: gate visual + suíte + CI no HEAD de fechamento (ver docs/AUDITORIA-ESPECIALIZADA.md) |
 | ESP-03 UX/UI | heurísticas de Nielsen + parecer visual 1440/768/390 olhado | sem overflow/sobreposição/corte; estados carregando/vazio/erro reais | PASSA | referência: arsenal/baseline da disciplina; decisão: corrigir na raiz neste fechamento; evidência: gate visual + suíte + CI no HEAD de fechamento (ver docs/AUDITORIA-ESPECIALIZADA.md) |
 | ESP-04 Front-end | gate visual (axe+console+overflow+regressão) no CI | axe critical/serious = 0; console zero; diff ≤ 2% | PASSA | referência: arsenal/baseline da disciplina; decisão: corrigir na raiz neste fechamento; evidência: gate visual + suíte + CI no HEAD de fechamento (ver docs/AUDITORIA-ESPECIALIZADA.md) |
@@ -62,7 +62,7 @@ Matriz disciplina × repo zerada: A/V = aplicado nesta elevação e/ou verificad
 | ESP-09 IoT/embarcados | N/A | sem superfície de iot/embarcados neste repo |
 | ESP-10 Cloud/SRE | A/V | concurrency cancel-in-progress, docs/SLO.md, uptime |
 | ESP-11 Ofensiva | A/V | THREAT-MODEL + testes adversariais/fuzz existentes |
-| ESP-12 AppSec | A/V | ZAP fail_action, npm ci --ignore-scripts, actions por SHA, persist-credentials false, Dependabot |
+| ESP-12 AppSec | A/V | ZAP fail_action, Semgrep segunda SAST (ERROR bloqueia, SARIF), npm ci --ignore-scripts, actions por SHA, persist-credentials false, Dependabot |
 | ESP-13 LGPD/IA Aplicada | A/V | PRIVACY.md, minimização, RIPD onde biometria/risco |
 | ESP-14 QA/testes | A/V | matriz de camadas: suíte+coverage+mutação+fuzz+axe+visual+perf no CI; adversarial IA onde há IA |
 | ESP-15 Performance | A/V | lighthouserc CWV, budget existente, k6 p95 em API |
