@@ -24,7 +24,7 @@
     --espaco-3: 24px;
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
   body {
     margin: 0;
     background: var(--papel);
@@ -145,3 +145,8 @@ body{background:#fdf3e7;background-image:radial-gradient(#f0d7b8 1.1px,transpare
 .lista article,.lista li{border-radius:20px 20px 20px 6px}
 .selo{border-radius:999px;transform:rotate(-2deg)}
 button{border-radius:999px}
+
+/* CLS 21/12/2026 (AUD-04): enquanto a fila carrega (fetch do demo-data),
+   a lista reserva a altura da viewport para o rodapé não saltar quando os
+   cartões chegam; KPIs e trilha já nascem pré-renderizados no HTML. */
+.lista:has(> .vazio[role="status"]) { min-height: 100dvh; align-content: start; }

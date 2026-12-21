@@ -80,3 +80,26 @@ visual integral verde nos 3 viewports com screenshots olhados
 desktop/tablet/mobile e comparação com os irmãos do grupo
 (nenhum template recolorido: cada repo mantém metáfora, paleta
 e composição próprias).
+
+## Auditoria especializada — 2026-12-21 (AUD-04 CLS, frente E)
+
+CLS local confirmado (desktop 1440/tablet 768/mobile 390): 0,234/0,307/0,063.
+Causa: lista nascia vazia e o rodapé saltava quando os cartões chegavam do fetch. Correção na mesma passada: reserva de altura da lista em carregamento (100dvh via :has) e KPIs/trilha pré-renderizados, scrollbar-gutter estável, sem esconder
+conteúdo e preservando a identidade. Regressão nomeada: `tests/test_cls_estado_inicial.py`.
+Re-medição local (playwright-core, mesma régua da captura): CLS
+0/0/0 nos três tamanhos, overflow horizontal 0, console limpo,
+screenshots olhados desktop/tablet/mobile. Demais auditores na base da
+auditoria recorrente de 04:40 de 21/12/2026 (sem falha neste repo),
+sem regressão introduzida por esta correção.
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-01 Design/personalidade | PASSA | Identidade preservada; correção só de estado inicial/reserva, screenshot olhado. |
+| AUD-02 Layout visual | PASSA | Screenshots 1440/768/390 olhados, overflow 0, sem sobreposição/corte novo. |
+| AUD-03 UX/navegação | PASSA | Fluxo inalterado; conteúdo inicial visível antes do JS, sem esconder conteúdo. |
+| AUD-04 Acessibilidade/performance | PASSA | CLS local 0,234/0,307/0,063 → 0/0/0 (desktop/tablet/mobile), teto 0,1; console limpo. |
+| AUD-05 Front-end/console | PASSA | Console zero nos três tamanhos na re-medição; regressão `tests/test_cls_estado_inicial.py`. |
+| AUD-06 Back-end/segurança | PASSA | Sem mudança de contrato, dado ou superfície de segurança. |
+| AUD-07 Full-stack/contratos | PASSA | Suíte local verde e CI no HEAD resultante. |
+| AUD-08 Arsenal aplicado | PASSA | Estado inicial pré-renderizado/reserva de altura (web.dev CLS) aplicado com evidência medida. |
+| AUD-09 Cético independente | PASSA | Re-medição independente do CLS nos três tamanhos após a correção: 0/0/0. |
