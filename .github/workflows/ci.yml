@@ -307,3 +307,5 @@ jobs:
         run: node scripts/visual-check.mjs
       - name: Estados de UI (carregando/vazio/erro)
         run: node tests/estados-ui.mjs
+      - name: Cofre ESP-13 (cifrar, exportar, migrar, apagar)
+        run: node tests/cofre-esp13.mjs

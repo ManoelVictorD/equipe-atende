@@ -6,6 +6,13 @@
   (localStorage/IndexedDB, quando usa) serve só ao funcionamento no
   próprio dispositivo, com expiração e caminho de apagar/exportar na
   própria interface quando há dado do usuário.
+- **Cifra local (ESP-13, 21/12/2026):** o estado do painel guardado no
+  navegador vai cifrado com AES-GCM 256 (WebCrypto), com chave não
+  extraível no IndexedDB do próprio aparelho; o localStorage guarda só
+  o texto cifrado. Dado antigo em claro migra na primeira gravação.
+  Sem WebCrypto ou IndexedDB, nada é gravado em claro. Exportar e
+  apagar os dados deste aparelho estão no próprio painel; apagar
+  remove o texto cifrado e a chave.
 - **Minimização:** só o campo necessário à tarefa; nada de CPF, senha
   ou dado sensível em log, URL ou armazenamento em claro.
 - **Base legal e finalidade:** execução da tarefa pedida pelo usuário;

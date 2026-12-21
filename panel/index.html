@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>equipe-atende — Painel de aprovação</title>
 <meta name="description" content="Painel de aprovação da equipe de agentes: triagem, rascunho e decisão humana com um toque. Demonstração.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q+b5CsZ0QrTmr8gusf6+GBQjyIvRYwCiyiOYXfLmVLE='; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PBp+gyJ/z8G23hxRzHvbYUkAkt22YFssjUaC+YFBTxU='; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="elevacao-a11y.css">
 <meta property="og:title" content="equipe-atende — sua equipe de atendimento não dorme no ponto">
@@ -65,6 +65,8 @@
     <input type="search" id="busca" placeholder="Buscar na mensagem ou no rascunho…" aria-label="Buscar">
     <span class="espacador"></span>
     <button class="btn-fantasma" id="btn-nova" type="button">Receber mensagem</button>
+    <button class="btn-fantasma" id="btn-exportar" type="button">Exportar dados (JSON)</button>
+    <button class="btn-fantasma" id="btn-apagar" type="button">Apagar dados deste aparelho</button>
     <button class="btn-fantasma" id="btn-redefinir" type="button">Redefinir demonstração</button>
   </div>
 
@@ -91,6 +93,7 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="cofre.js"></script>
 <script>
 (function () {
   "use strict";
@@ -142,19 +145,42 @@
     t.style.display = "block";
     window.setTimeout(function () { t.style.display = "none"; }, 3200);
   }
+  // ESP-13: estado persistido só cifrado (panel/cofre.js). Legado em
+  // claro carrega e migra na primeira gravação; envelope cifrado
+  // decifra de forma assíncrona sem ser sobrescrito antes.
+  var COFRE_DB = "cofre-equipe-atende";
+  var persistenciaPronta = true;
+  var filaSalvar = Promise.resolve();
   function salvar() {
-    try {
-      window.localStorage.setItem(CHAVE, JSON.stringify({ itens: estado.itens, trilha: estado.trilha, novas: estado.novas }));
-    } catch (e) { /* armazenamento indisponível: a demonstração segue em memória */ }
+    if (!persistenciaPronta) { return; }
+    var texto = JSON.stringify({ itens: estado.itens, trilha: estado.trilha, novas: estado.novas });
+    filaSalvar = filaSalvar.then(function () {
+      return window.CofreLocal.salvarCifrado(window.localStorage, CHAVE, texto, COFRE_DB)
+        .then(function (ok) {
+          if (!ok) { mostrarToast("Não consegui guardar cifrado neste aparelho. Exporte os dados para não perder o trabalho."); }
+        });
+    });
   }
-  function carregar() {
+  function dadosDeTexto(texto) {
     try {
-      var raw = window.localStorage.getItem(CHAVE);
-      if (!raw) { return null; }
-      var data = JSON.parse(raw);
+      var data = JSON.parse(texto);
       if (!data || !Array.isArray(data.itens)) { return null; }
       return data;
     } catch (e) { return null; }
+  }
+  function carregarClaro() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(CHAVE); } catch (e) { return null; }
+    if (!raw) { return null; }
+    if (window.CofreLocal.ehCifrado(raw)) { persistenciaPronta = false; return null; }
+    return dadosDeTexto(raw);
+  }
+  function apagarDados(depois) {
+    persistenciaPronta = false;
+    filaSalvar = filaSalvar.then(function () {
+      return window.CofreLocal.removerCifrado(window.localStorage, CHAVE, COFRE_DB)
+        .then(function () { persistenciaPronta = true; depois(); });
+    });
   }
   function registrar(textoEvento) {
     var hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -359,22 +385,49 @@
     mostrarToast("Nova mensagem na fila — a equipe já triou e redigiu.");
   });
 
-  $("btn-redefinir").addEventListener("click", function () {
-    try { window.localStorage.removeItem(CHAVE); } catch (e) { /* sem armazenamento */ }
-    var salvo = carregar();
-    if (salvo) { estado.itens = salvo.itens; estado.trilha = salvo.trilha; estado.novas = salvo.novas || 0; }
-    else { iniciar(FALLBACK); }
-    estado.trilha = [];
-    renderizar();
-    mostrarToast("Demonstração redefinida.");
+  $("btn-exportar").addEventListener("click", function () {
+    var texto = JSON.stringify({ itens: estado.itens, trilha: estado.trilha, novas: estado.novas }, null, 2);
+    var url = URL.createObjectURL(new Blob([texto], { type: "application/json" }));
+    var a = document.createElement("a");
+    a.href = url; a.download = "equipe-atende-dados.json"; a.click();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    mostrarToast("Exportação gerada.");
   });
 
-  var salvo = carregar();
+  $("btn-apagar").addEventListener("click", function () {
+    if (!window.confirm("Apagar os dados deste aparelho? O texto cifrado e a chave serão removidos.")) { return; }
+    apagarDados(function () {
+      iniciar(FALLBACK);
+      mostrarToast("Dados deste aparelho apagados.");
+    });
+  });
+
+  $("btn-redefinir").addEventListener("click", function () {
+    apagarDados(function () {
+      iniciar(FALLBACK);
+      mostrarToast("Demonstração redefinida.");
+    });
+  });
+
+  var salvo = carregarClaro();
   if (salvo) {
     estado.itens = salvo.itens;
     estado.trilha = salvo.trilha || [];
     estado.novas = salvo.novas || 0;
     renderizar();
+    salvar();
+  } else if (!persistenciaPronta) {
+    iniciar(FALLBACK);
+    window.CofreLocal.lerCifrado(window.localStorage, CHAVE, COFRE_DB).then(function (texto) {
+      var dados = texto ? dadosDeTexto(texto) : null;
+      if (dados) {
+        estado.itens = dados.itens;
+        estado.trilha = dados.trilha || [];
+        estado.novas = dados.novas || 0;
+        renderizar();
+      }
+      persistenciaPronta = true;
+    });
   } else if (window.fetch) {
     window.fetch("demo-data.json").then(function (resp) {
       if (!resp.ok) { throw new Error("sem demo-data.json"); }
