@@ -196,3 +196,18 @@ por concatenação ou exigido do ambiente), sem enfraquecer o detector, sem
 **histórico** público: reescrever histórico é decisão nomeada do Manoel e
 não foi feita; por isso A42 **não** é declarado conforme no schedule até
 essa decisão e um run agendado verde.
+
+Atualização 21/12/2026 (auditoria quíntupla, frente E2): o schedule de
+segunda (run `50789688520`, HEAD `1a8d0fa4`) reprovou de novo com
+**verified=0, unverified=1** — placeholder histórico de URI com
+userinfo em fixture de teste (`tests/test_config_llm.py`, literal em
+`411ac83`, fora do HEAD desde `2eff5bf`; nenhum segredo ativo).
+Correção no padrão da frota (docs-responde 20/12, frente D 21/12):
+exclusão cirúrgica só desse arquivo em `.trufflehog-exclude.txt`
+(`--exclude-paths`, `verified,unknown` segue bloqueante no restante,
+sem `--exclude-detectors`, sem continue-on-error), regressão nomeada
+`tests/test_sem_uri_userinfo_literal.py` barrando o literal no HEAD e
+Gitleaks seguindo cobrindo o repositório inteiro sem allowlist. O
+residual continua sendo o histórico: apagá-lo exige reescrita de
+histórico público, decisão nomeada do Manoel; até lá o estado é a
+exclusão cirúrgica registrada, não conformidade por ressalva.
