@@ -11,7 +11,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 HTML = (RAIZ / "panel" / "index.html").read_text(encoding="utf-8")
-COFRE = (RAIZ / "panel" / "cofre.js").read_text(encoding="utf-8")
+COFRE = HTML  # cofre inline no painel (gate A6/A7: sem script externo)
 
 
 def test_cofre_aes_gcm_chave_nao_extraivel():
@@ -33,12 +33,13 @@ def test_exportar_e_apagar_na_interface():
     assert "equipe-atende-dados.json" in HTML
 
 
-def test_csp_hash_do_inline_e_self_para_o_cofre():
+def test_csp_hashes_dos_inline_sem_script_externo():
     scripts = re.findall(r"<script>(.*?)</script>", HTML, re.S)
-    assert len(scripts) == 1
-    esperado = base64.b64encode(hashlib.sha256(scripts[0].encode()).digest()).decode()
-    assert f"script-src 'self' 'sha256-{esperado}'" in HTML
-    assert '<script src="cofre.js"></script>' in HTML
+    assert len(scripts) == 2
+    for script in scripts:
+        esperado = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+        assert f"'sha256-{esperado}'" in HTML
+    assert "<script src=" not in HTML
 
 
 def test_ci_roda_a_prova_executavel_do_cofre():

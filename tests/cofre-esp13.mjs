@@ -2,12 +2,19 @@
 // salvar cifrado, ler para exportar, migrar o legado em claro e
 // apagar texto cifrado e chave. Rodado no job visual-gate do CI.
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
-const Cofre = createRequire(import.meta.url)(join(raiz, "panel", "cofre.js"));
+// O cofre vive inline no painel (gate A6/A7: nenhum script externo);
+// extrai o primeiro script inline e executa o código real dele.
+const html = readFileSync(join(raiz, "panel", "index.html"), "utf8");
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+assert.ok(scripts.length >= 2, "cofre inline ausente no painel");
+const modulo = { exports: {} };
+new Function("module", "exports", scripts[0])(modulo, modulo.exports);
+const Cofre = modulo.exports;
 
 function fakeIDB() {
   const bancos = new Map();
