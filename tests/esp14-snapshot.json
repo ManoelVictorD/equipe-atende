@@ -1,0 +1,31 @@
+{
+ "repo": "equipe-atende",
+ "html": "panel/index.html",
+ "lang": "lang=\"pt-BR\"",
+ "ids": [
+  "btn-apagar",
+  "btn-exportar",
+  "btn-nova",
+  "btn-redefinir",
+  "busca",
+  "conteudo",
+  "filtro-canal",
+  "filtro-categoria",
+  "filtro-prioridade",
+  "kpi-aprovadas",
+  "kpi-enviadas",
+  "kpi-fila",
+  "kpi-suspeitas",
+  "lista",
+  "toast",
+  "trilha"
+ ],
+ "titulos": [
+  "h1:equipe",
+  "h2:Como a equipe trabalha",
+  "h2:Seus dados neste aparelho",
+  "h2:Trilha de decisões desta demonstração"
+ ],
+ "gerado": "2026-12-21",
+ "nota": "snapshot estrutural ESP-14; atualizar so com revisao visual registrada"
+}
