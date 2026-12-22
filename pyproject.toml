@@ -18,7 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest==9.0.3",
-    "mypy==1.19.0",
+    "mypy==2.4.1",
     "ruff==0.12.3",
     # pip-audit roda isolado no CI (ver requirements-dev.txt).
 ]
