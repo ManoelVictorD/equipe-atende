@@ -10,7 +10,7 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 // O cofre vive inline no painel (gate A6/A7: nenhum script externo);
 // extrai o primeiro script inline e executa o código real dele.
 const html = readFileSync(join(raiz, "panel", "index.html"), "utf8");
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map((m) => m[1]);
 assert.ok(scripts.length >= 2, "cofre inline ausente no painel");
 const modulo = { exports: {} };
 new Function("module", "exports", scripts[0])(modulo, modulo.exports);

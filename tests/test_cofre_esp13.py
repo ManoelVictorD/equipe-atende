@@ -34,7 +34,7 @@ def test_exportar_e_apagar_na_interface():
 
 
 def test_csp_hashes_dos_inline_sem_script_externo():
-    scripts = re.findall(r"<script>(.*?)</script>", HTML, re.S)
+    scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", HTML, re.S | re.I)
     assert len(scripts) == 2
     for script in scripts:
         esperado = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
