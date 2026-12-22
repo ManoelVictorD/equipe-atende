@@ -296,6 +296,9 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24.24.0
+
+      - name: Lint de design (A160, tokens)
+        run: node scripts/design-lint.mjs
       - run: npm ci --ignore-scripts --prefix tools-elevacao
       - name: Fonte determinística do screenshot (DejaVu, igual à baseline)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
