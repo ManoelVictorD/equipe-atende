@@ -8,7 +8,7 @@
 (papéis distintos, tarefas sequenciais), mas o dono precisa testar sem
 chave de API e sem custo.
 
-**Decisão:** usar o CrewAI (`crewai==1.15.51`) com três agentes
+**Decisão:** usar o CrewAI (`crewai==1.15.54`) com três agentes
 (Triador, Redator, Revisor) e três tarefas sequenciais. O LLM é
 abstraído por `build_llm()`: sem chave, um `BaseLLM` determinístico
 (`DemoLLM`) responde por modelos de categoria; com chave, um
