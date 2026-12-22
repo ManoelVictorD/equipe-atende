@@ -6,12 +6,43 @@ exportar, migrar, apagar) roda em tests/cofre-esp13.mjs no CI.
 
 import base64
 import hashlib
-import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 HTML = (RAIZ / "panel" / "index.html").read_text(encoding="utf-8")
 COFRE = HTML  # cofre inline no painel (gate A6/A7: sem script externo)
+
+
+class _ExtratorScripts(HTMLParser):
+    """Scripts inline via parser HTML de verdade, sem regex de tag
+    (alerta CodeQL py/bad-tag-filter). O parser trata o conteúdo de
+    script como CDATA e entrega o texto exato, como o navegador."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.scripts = []
+        self._atual = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script":
+            self._atual = []
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._atual is not None:
+            self.scripts.append("".join(self._atual))
+            self._atual = None
+
+    def handle_data(self, data):
+        if self._atual is not None:
+            self._atual.append(data)
+
+
+def _scripts_inline():
+    extrator = _ExtratorScripts()
+    extrator.feed(HTML)
+    extrator.close()
+    return extrator.scripts
 
 
 def test_cofre_aes_gcm_chave_nao_extraivel():
@@ -34,7 +65,7 @@ def test_exportar_e_apagar_na_interface():
 
 
 def test_csp_hashes_dos_inline_sem_script_externo():
-    scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", HTML, re.S | re.I)
+    scripts = _scripts_inline()
     assert len(scripts) == 2
     for script in scripts:
         esperado = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()

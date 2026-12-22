@@ -10,7 +10,64 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 // O cofre vive inline no painel (gate A6/A7: nenhum script externo);
 // extrai o primeiro script inline e executa o código real dele.
 const html = readFileSync(join(raiz, "panel", "index.html"), "utf8");
-const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map((m) => m[1]);
+// Extração estrutural dos scripts inline, sem regex de tag (alerta
+// CodeQL js/bad-tag-filter: regex de tag não casa fechamento com
+// espaço, quebra de linha e lixo antes do ">"). Varredura manual
+// seguindo a regra do HTML: abertura do elemento script seguida de
+// espaço, "/" ou ">", atributos com aspas respeitadas, e fechamento
+// apropriado seguido de espaço, "/" ou ">" (o restante da tag de
+// fechamento é ignorado, como faz o navegador).
+function extrairScriptsInline(documento) {
+  const delimitador = (c) => c === undefined || " \t\n\f\r/>".includes(c);
+  const nomeEm = (i, fechamento) => {
+    const inicio = i + (fechamento ? 2 : 1);
+    if (fechamento && documento[i + 1] !== "/") return false;
+    for (let k = 0; k < 6; k += 1) {
+      if (documento[inicio + k]?.toLowerCase() !== "script"[k]) return false;
+    }
+    return delimitador(documento[inicio + 6]);
+  };
+  const fimDaTag = (i) => {
+    let aspas = null;
+    for (let j = i; j < documento.length; j += 1) {
+      const c = documento[j];
+      if (aspas) { if (c === aspas) aspas = null; }
+      else if (c === '"' || c === "'") aspas = c;
+      else if (c === ">") return j;
+    }
+    return -1;
+  };
+  const encontrados = [];
+  let i = 0;
+  while (i < documento.length) {
+    const abertura = documento.indexOf("<", i);
+    if (abertura < 0) break;
+    if (documento.startsWith("<!--", abertura)) {
+      const fimComentario = documento.indexOf("-->", abertura + 4);
+      if (fimComentario < 0) break;
+      i = fimComentario + 3;
+      continue;
+    }
+    if (!nomeEm(abertura, false)) { i = abertura + 1; continue; }
+    const fimAbertura = fimDaTag(abertura);
+    if (fimAbertura < 0) break;
+    let j = fimAbertura + 1;
+    let fechamento = -1;
+    while (j < documento.length) {
+      const candidato = documento.indexOf("<", j);
+      if (candidato < 0) break;
+      if (nomeEm(candidato, true)) { fechamento = candidato; break; }
+      j = candidato + 1;
+    }
+    if (fechamento < 0) break;
+    encontrados.push(documento.slice(fimAbertura + 1, fechamento));
+    const fimFechamento = fimDaTag(fechamento);
+    if (fimFechamento < 0) break;
+    i = fimFechamento + 1;
+  }
+  return encontrados;
+}
+const scripts = extrairScriptsInline(html);
 assert.ok(scripts.length >= 2, "cofre inline ausente no painel");
 const modulo = { exports: {} };
 new Function("module", "exports", scripts[0])(modulo, modulo.exports);

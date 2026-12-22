@@ -76,12 +76,32 @@ jobs:
         # na meta CSP.
         run: |
           python3 - <<'PY'
-          import base64, hashlib, re, sys
+          import base64, hashlib, sys
+          from html.parser import HTMLParser
           s = open("panel/index.html", encoding="utf-8").read()
           # Fechamento 17/12/2026: CSS extraído para panel/styles.css
-          # (style-src 'self'); só o <script> inline usa hash CSP.
+          # (style-src 'self'); só o script inline usa hash CSP.
           assert "style-src 'self'" in s, "style-src deve ser 'self' (styles.css)"
-          scripts = re.findall(r"<script>(.*?)</script>", s, re.S)
+          # Extração por parser HTML, sem regex de tag (CodeQL
+          # py/bad-tag-filter, mesma correção de tests/test_cofre_esp13.py).
+          class Extrator(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=False)
+                  self.scripts, self.atual = [], None
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      self.atual = []
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.atual is not None:
+                      self.scripts.append("".join(self.atual))
+                      self.atual = None
+              def handle_data(self, data):
+                  if self.atual is not None:
+                      self.atual.append(data)
+          extrator = Extrator()
+          extrator.feed(s)
+          extrator.close()
+          scripts = extrator.scripts
           assert scripts, "nenhum script inline no painel"
           for name, content in (("script", c) for c in scripts):
               h = "sha256-" + base64.b64encode(hashlib.sha256(content.encode("utf-8")).digest()).decode()
