@@ -150,3 +150,34 @@ button{border-radius:999px}
    a lista reserva a altura da viewport para o rodapé não saltar quando os
    cartões chegam; KPIs e trilha já nascem pré-renderizados no HTML. */
 .lista:has(> .vazio[role="status"]) { min-height: 100dvh; align-content: start; }
+
+/* Cores forcadas (ESP-16): decidir, aprovado e rejeitado nao
+   dependem so da cor do cartao; cada estado ganha borda e peso, e
+   prioridade alta se destaca sem cor propria. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  a { color: LinkText; }
+  .btn-coral, .btn-salvia, .btn-fantasma, .btn-perigo {
+    background: ButtonFace; color: ButtonText;
+    border: 1px solid ButtonText; box-shadow: none; }
+  .btn-perigo { border: 2px solid ButtonText; font-weight: bold; }
+  .barra input, .barra select { background: Field; color: FieldText;
+    border: 1px solid ButtonText; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .skip-link { background: Canvas; color: LinkText;
+    border: 1px solid CanvasText; }
+  .cartao, .kpi { background: Canvas; color: CanvasText;
+    border: 1px solid CanvasText; box-shadow: none; }
+  .cartao.decidir { border: 2px solid Highlight; }
+  .cartao.aprovado { border: 1px solid CanvasText; }
+  .cartao.rejeitado { border: 1px dashed GrayText; color: GrayText; }
+  .kpi.destaque { border: 2px solid Highlight; font-weight: bold; }
+  .etiqueta, .selo { border: 1px solid CanvasText; }
+  .etiqueta.pri-alta, .etiqueta.cat-suspeito {
+    border: 2px solid Highlight; font-weight: bold; }
+  .etiqueta.pri-media { border: 2px dashed CanvasText; }
+  .vazio { border: 1px dashed CanvasText; }
+  .toast { background: Canvas; color: CanvasText;
+    border: 2px solid Highlight; }
+  ::selection { background: Highlight; color: HighlightText; }
+}
