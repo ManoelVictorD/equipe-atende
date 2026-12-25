@@ -10,7 +10,7 @@
       "text": "Oi! Quanto custa o bolo de chocolate de 2kg? Preciso para sábado, é urgente!",
       "category": "venda",
       "priority": "alta",
-      "summary": "Cliente com intenção de compra — responder com preço, prazo e próximo passo.",
+      "summary": "Cliente com intenção de compra, responder com preço, prazo e próximo passo.",
       "needs_human": false,
       "draft": "Olá! Obrigado por falar com a Minha Loja. 😊\nTemos o produto disponível e o prazo de entrega é de 1 a 3 dias úteis. O valor com frete para a sua região sai na confirmação do pedido.\nPosso confirmar o seu pedido agora?",
       "status": "awaiting_approval"
@@ -22,9 +22,9 @@
       "text": "Boa tarde, fiz um pedido ontem e até agora não chegou. O prazo era hoje de manhã.",
       "category": "reclamacao",
       "priority": "alta",
-      "summary": "Cliente insatisfeito — priorizar, acolher e resolver.",
+      "summary": "Cliente insatisfeito, priorizar, acolher e resolver.",
       "needs_human": true,
-      "draft": "Olá, sinto muito pelo transtorno — você tem razão em reclamar, e vamos resolver.\nPode me passar o número do pedido? Vou verificar o que aconteceu e te retorno ainda hoje com a solução.",
+      "draft": "Olá, sinto muito pelo transtorno, você tem razão em reclamar, e vamos resolver.\nPode me passar o número do pedido? Vou verificar o que aconteceu e te retorno ainda hoje com a solução.",
       "status": "awaiting_approval"
     },
     {
@@ -34,9 +34,9 @@
       "text": "Amei o atendimento de vocês, o salgado estava perfeito! Vou recomendar para todo mundo.",
       "category": "elogio",
       "priority": "baixa",
-      "summary": "Cliente satisfeito — agradecer e registrar.",
+      "summary": "Cliente satisfeito, agradecer e registrar.",
       "needs_human": false,
-      "draft": "Olá! Muito obrigado pelo carinho — ficamos felizes demais com a sua mensagem. 😊\nConte sempre com a gente!",
+      "draft": "Olá! Muito obrigado pelo carinho, ficamos felizes demais com a sua mensagem. 😊\nConte sempre com a gente!",
       "status": "awaiting_approval"
     },
     {
@@ -48,7 +48,7 @@
       "priority": "baixa",
       "summary": "Cliente precisa de ajuda para usar o produto ou o pedido.",
       "needs_human": false,
-      "draft": "Olá! Obrigado por avisar — vamos resolver isso com você.\nPode me dizer qual produto/pedido e o que aparece na tela quando tenta? Assim já te passo o passo a passo certinho.",
+      "draft": "Olá! Obrigado por avisar, vamos resolver isso com você.\nPode me dizer qual produto/pedido e o que aparece na tela quando tenta? Assim já te passo o passo a passo certinho.",
       "status": "awaiting_approval"
     },
     {
@@ -70,7 +70,7 @@
       "text": "Vocês têm o kit festa para 30 pessoas em estoque? Qual o valor e o frete para o centro?",
       "category": "venda",
       "priority": "media",
-      "summary": "Cliente com intenção de compra — responder com preço, prazo e próximo passo.",
+      "summary": "Cliente com intenção de compra, responder com preço, prazo e próximo passo.",
       "needs_human": false,
       "draft": "Olá! Obrigado por falar com a Minha Loja. 😊\nTemos o produto disponível e o prazo de entrega é de 1 a 3 dias úteis. O valor com frete para a sua região sai na confirmação do pedido.\nPosso confirmar o seu pedido agora?",
       "status": "awaiting_approval"
@@ -82,9 +82,9 @@
       "text": "O bolo veio errado, era de morango e veio de chocolate. Quero meu dinheiro de volta, estou muito insatisfeito.",
       "category": "reclamacao",
       "priority": "alta",
-      "summary": "Cliente insatisfeito — priorizar, acolher e resolver.",
+      "summary": "Cliente insatisfeito, priorizar, acolher e resolver.",
       "needs_human": true,
-      "draft": "Olá, sinto muito pelo transtorno — você tem razão em reclamar, e vamos resolver.\nPode me passar o número do pedido? Vou verificar o que aconteceu e te retorno ainda hoje com a solução.",
+      "draft": "Olá, sinto muito pelo transtorno, você tem razão em reclamar, e vamos resolver.\nPode me passar o número do pedido? Vou verificar o que aconteceu e te retorno ainda hoje com a solução.",
       "status": "awaiting_approval"
     },
     {
