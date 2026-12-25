@@ -49,20 +49,20 @@ def draft_template(category: Category, business: str) -> str:
         )
     if category is Category.SUPORTE:
         return (
-            "Olá! Obrigado por avisar — vamos resolver isso com você.\n"
+            "Olá! Obrigado por avisar, vamos resolver isso com você.\n"
             "Pode me dizer qual produto/pedido e o que aparece na tela quando tenta? "
             "Assim já te passo o passo a passo certinho."
         )
     if category is Category.RECLAMACAO:
         return (
-            "Olá, sinto muito pelo transtorno — você tem razão em reclamar, "
+            "Olá, sinto muito pelo transtorno, você tem razão em reclamar, "
             "e vamos resolver.\n"
             "Pode me passar o número do pedido? Vou verificar o que aconteceu "
             "e te retorno ainda hoje com a solução."
         )
     if category is Category.ELOGIO:
         return (
-            "Olá! Muito obrigado pelo carinho — ficamos felizes demais com a sua mensagem. 😊\n"
+            "Olá! Muito obrigado pelo carinho, ficamos felizes demais com a sua mensagem. 😊\n"
             "Conte sempre com a gente!"
         )
     if category is Category.SUSPEITO:

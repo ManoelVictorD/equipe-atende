@@ -222,13 +222,13 @@ def triage_message(message: IncomingMessage) -> Triage:
 
     summaries = {
         Category.VENDA: (
-            "Cliente com intenção de compra — responder com preço, prazo e próximo passo."
+            "Cliente com intenção de compra, responder com preço, prazo e próximo passo."
         ),
         Category.SUPORTE: "Cliente precisa de ajuda para usar o produto ou o pedido.",
-        Category.RECLAMACAO: "Cliente insatisfeito — priorizar, acolher e resolver.",
-        Category.ELOGIO: "Cliente satisfeito — agradecer e registrar.",
-        Category.DUVIDA: "Dúvida geral — responder com clareza e oferecer ajuda.",
-        Category.SUSPEITO: "Mensagem suspeita — revisão humana obrigatória.",
+        Category.RECLAMACAO: "Cliente insatisfeito, priorizar, acolher e resolver.",
+        Category.ELOGIO: "Cliente satisfeito, agradecer e registrar.",
+        Category.DUVIDA: "Dúvida geral, responder com clareza e oferecer ajuda.",
+        Category.SUSPEITO: "Mensagem suspeita, revisão humana obrigatória.",
     }
     return Triage(
         category=category,
