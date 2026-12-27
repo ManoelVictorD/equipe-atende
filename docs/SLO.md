@@ -13,3 +13,15 @@
 - **Recuperação:** rollback pela release anterior (docs/ROLLBACK.md);
   dado local do usuário não é tocado pela recuperação.
 - **Revisão:** SLO e orçamento revistos a cada rotação de especialistas.
+
+## Limitação adaptativa do cliente de LLM (2026-12-27, A183)
+
+Cliente coberto: a chamada da equipe CrewAI ao provedor de LLM no
+modo real, três agentes por mensagem e teto de 800 tokens de saída
+por chamada. Janela declarada de 120 segundos, K igual a 2,
+probabilidade de aceitar igual a max(0, (aceitos menos 2 vezes
+recusados) dividido por tentados mais 1). Com o provedor recusando
+tudo, a primeira recusa zera a probabilidade e as mensagens seguintes
+são recusadas no próprio processo, sem custo de rede nem de cota, até
+a janela virar; cada uma vira rascunho de contenção para o humano,
+então o atendimento degrada para manual em vez de travar.

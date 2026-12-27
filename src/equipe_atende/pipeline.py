@@ -18,6 +18,7 @@ from __future__ import annotations
 from .config import Settings
 from .crew import run_crew
 from .guardrails import DraftRejected
+from .limitacao_adaptativa import LimitacaoAdaptativaLlm
 from .models import DraftReply, IncomingMessage, ItemStatus, QueueItem
 from .queue import ApprovalQueue
 from .triage import triage_message
@@ -29,8 +30,14 @@ HOLDING_DRAFT = (
 )
 
 
+_LIMITACAO_LLM = LimitacaoAdaptativaLlm()
+
+
 def process_message(
-    queue: ApprovalQueue, message: IncomingMessage, settings: Settings
+    queue: ApprovalQueue,
+    message: IncomingMessage,
+    settings: Settings,
+    limitacao: LimitacaoAdaptativaLlm | None = None,
 ) -> QueueItem:
     """Processa uma mensagem até a fila de aprovação. Nunca envia nada."""
     item = queue.enqueue(message)
@@ -49,9 +56,31 @@ def process_message(
         )
         return queue.set_draft(item.id, draft)
 
+    # Limitacao adaptativa (A183, ESP-10): so no modo real, em que ha
+    # provedor externo com cota. Recusa local nao chama a rede e cai no
+    # rascunho de contencao, sem perder a mensagem.
+    limitador = limitacao if limitacao is not None else _LIMITACAO_LLM
+    usa_provedor = not settings.demo_mode and bool(settings.llm_api_key)
+    if usa_provedor and not limitador.permitir_chamada():
+        draft = DraftReply(
+            text=HOLDING_DRAFT,
+            tone="cordial e direto",
+            agent="sistema (contencao)",
+            reviewed=True,
+            review_notes=(
+                "Provedor de LLM sob recusa por sobrecarga: chamada "
+                "recusada localmente pela limitacao adaptativa; "
+                "revisao humana obrigatoria."
+            ),
+        )
+        return queue.set_draft(item.id, draft)
     try:
         draft = run_crew(message, triage, settings)
-    except (DraftRejected, Exception) as exc:  # noqa: BLE001 — falha fechada
+        if usa_provedor:
+            limitador.registrar_aceito()
+    except (DraftRejected, Exception) as exc:  # noqa: BLE001, falha fechada
+        if usa_provedor:
+            limitador.registrar_recusado()
         draft = DraftReply(
             text=HOLDING_DRAFT,
             tone="cordial e direto",

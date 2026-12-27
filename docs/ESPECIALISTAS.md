@@ -118,3 +118,36 @@ desativado e falha a corrigir na mesma passada, nunca estado aceito.
 Adendo ONDA G3 (mesma passada): a secao acima fez docs/ passar do
 performance budget; ratchet remedido e registrado em
 scripts/performance-budget.json (medicao nova, fator 1,25).
+
+## Passada ESP-08 a ESP-14 de 2026-12-27 (baseline A183)
+
+Base conferida: a99f2f3. Mensagem de cliente entra, a triagem
+determinística classifica, a equipe CrewAI redige e revisa, e nada sai
+sem aprovação humana na fila.
+
+- ESP-08 desktop: N/A. O produto é CLI Python com painel web de
+  demonstração; não há Electron nem instalador desktop.
+- ESP-09 IoT: N/A. Nenhum firmware ou aparelho conectado; os canais
+  são mensagens de WhatsApp, Instagram e e-mail tratadas como dado.
+- ESP-10 limitação adaptativa no cliente: PASSA. No modo real, o
+  cliente do provedor de LLM conta chamadas tentadas e aceitas em
+  janela de 120 segundos, K igual a 2, e recusa localmente sem rede
+  quando o provedor recusa por sobrecarga, em
+  src/equipe_atende/limitacao_adaptativa.py ligado no pipeline. A
+  mensagem recusada localmente cai no rascunho de contenção e na
+  revisão humana, sem se perder. No modo demonstração não há provedor
+  externo e o limitador não atua.
+- ESP-11 WebSocket com origem estranha: N/A. Não há WebSocket
+  autenticado; o painel é página estática e a fila é local, sem
+  canal de tempo real para proteger origem.
+- ESP-12 teste decidido antes da entrega (SSDF PW.8): PASSA. Tipos
+  escolhidos pelo ponto cego da revisão: partição da triagem com as
+  seis categorias e entradas inválidas, teste do limitador com relógio
+  e sorteio injetados, guardrails de saída e mutação já configurada.
+  Achado triado: nenhum desvio novo de categoria; a fronteira entre
+  suporte e venda ficou provada pela ordem das regras.
+- ESP-13 governança em privacidade (LGPD, art. 50): PASSA, programa
+  em PRIVACY.md sobre a mensagem do cliente e o envio ao provedor.
+- ESP-14 partição de equivalência (ISTQB 4.2.1): PASSA, 9 de 9
+  partições da triagem em tests/test_limitacao_e_particao_a183.py,
+  incluindo texto vazio e acima do teto recusados na entrada.
