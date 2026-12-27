@@ -21,7 +21,7 @@ def _msg(text: str) -> IncomingMessage:
 
 
 def test_limitacao_sem_recusa_deixa_tudo_passar() -> None:
-    lim = LimitacaoAdaptativaLlm(sorteio=lambda: 0.99)
+    lim = LimitacaoAdaptativaLlm(sorteio=lambda: 0.0)
     for _ in range(20):
         assert lim.permitir_chamada() is True
         lim.registrar_aceito()
